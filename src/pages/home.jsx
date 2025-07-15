@@ -18,6 +18,7 @@ import {
   Alert, // Import Alert for error handling
 } from "@mui/material";
 import { Link } from "react-router-dom";
+import { countriesData } from "../../data";
 
 const Home = () => {
   // State hooks to manage country data, loading state, search input, selected region, and error handling
@@ -27,33 +28,33 @@ const Home = () => {
   const [region, setRegion] = useState("All");
   const [error, setError] = useState(false); // State for error handling
 
-  // useEffect to fetch country data from the API when the component is mounted
+  // useEffect to fetch countries data when the component is mounted
   useEffect(() => {
-    axios
-      .get("https://restcountries.com/v2/all")
-      .then((response) => {
+    const fetchCountries = async () => {
+      try {
+        // Simulate "fetching" from a local source
         setError(false); // Clear any previous error
-        setCountries(response.data); // Store fetched countries data
-      })
-      .catch((error) => {
-        console.error("Error fetching countries:", error);
+        setCountries(countriesData); // Set local data
+      } catch (error) {
+        console.error("Error setting countries data:", error);
         // Set error message if fetching fails
         setError(
-          `Failed to fetch countries: ${error.message}. Please try again later.`
+          `Failed to load countries. Error: ${error.message}. Please try again.`
         );
-      })
-      .finally(() => {
+      } finally {
         setLoading(false); // Set loading state to false after data is fetched
-      });
+      }
+    };
+
+    fetchCountries();
   }, []); // Empty dependency array ensures this effect runs only once when the component mounts
 
-  // Filter countries based on search term and selected region
   const filteredCountries = countries.filter((country) => {
-    const matchesSearch = country.name
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase()); // Filter by country name based on search term
-    const matchesRegion = region === "All" || country.region === region; // Filter by region if selected
-    return matchesSearch && matchesRegion; // Return countries that match both criteria
+    const matchesSearch = country?.name
+      ?.toLowerCase()
+      .includes(searchTerm.toLowerCase());
+    const matchesRegion = region === "All" || country?.region === region;
+    return matchesSearch && matchesRegion;
   });
 
   return (
@@ -86,13 +87,14 @@ const Home = () => {
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <IoMdSearch className={styles.selectOption} /> {/* Search icon */}
+                  <IoMdSearch className={styles.selectOption} />{" "}
+                  {/* Search icon */}
                 </InputAdornment>
               ),
             }}
           />
         </Box>
-        
+
         {/* Region Filter Dropdown */}
         <TextField
           select

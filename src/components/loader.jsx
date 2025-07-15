@@ -18,7 +18,7 @@ export default function CircularIndeterminate() {
       }}
     >
        {/* Display a loading spinner with custom color and size */}
-      <CircularProgress color="hsl(0, 0%, 100%)" size="3rem" />
+      <CircularProgress color="hsl(0, 0%, 100%)" size="4rem" />
     </Box>
   );
 }

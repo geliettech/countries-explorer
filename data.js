@@ -1,4 +1,5 @@
-[
+
+export const countriesData = [
   {
     "name": "Afghanistan",
     "topLevelDomain": [".af"],

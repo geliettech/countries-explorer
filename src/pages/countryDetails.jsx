@@ -7,6 +7,7 @@ import { FaArrowLeftLong } from "react-icons/fa6"; // Left arrow icon from react
 import axios from "axios"; // HTTP request library
 import CircularIndeterminate from "../components/loader"; // Custom loading spinner component
 import styles from "../styles/countryDetails.module.css"; // Custom CSS module for styling
+import { countriesData } from "../../data";
 
 // CountryDetails component function
 const CountryDetails = () => {
@@ -19,45 +20,48 @@ const CountryDetails = () => {
   const [borderCountries, setBorderCountries] = useState([]); // List of border countries
   const [error, setError] = useState(false); // Error state
 
+  // useEffect hook to fetch country details from local data on mount or when numericCode changes
+
   // useEffect hook to fetch data on component mount or numericCode change
+
   useEffect(() => {
-    // Fetch country data from the API
-    axios
-      .get("https://restcountries.com/v2/all") // Fetch all countries data
-      .then((response) => {
-        // Find the country matching the numericCode
-        const countryData = response.data.find(
+    const fetchCountryDetails = async () => {
+      try {
+        // Simulate fetching data from a local source
+        const countryData = countriesData.find(
           (c) => c.numericCode === numericCode
         );
 
-        // If country data is found
         if (countryData) {
-          setError(false); // Reset error
-          setCountry(countryData); // Set country data
+          setError(false); // Clear any previous error
+          setCountry(countryData); // Set the selected country data
 
-          // If the country has borders, fetch the details of border countries
+          // If the country has border codes, find and set their details
           if (countryData.borders) {
             const borderData = countryData.borders
               .map((borderCode) =>
-                response.data.find((c) => c.alpha3Code === borderCode)
+                countriesData.find((c) => c.alpha3Code === borderCode)
               )
-              .filter((c) => c); // Remove undefined values
-            setBorderCountries(borderData); // Set border countries
+              .filter((c) => c); // Filter out undefined values
+            setBorderCountries(borderData);
           }
         } else {
           throw new Error("Country not found"); // Handle case where country is not found
         }
-      })
-      .catch((err) => {
-        console.error("Error fetching country details:", err); // Log error
-        setError(`Failed to fetch country details. Please try again later.`); // Set error message
-      })
-      .finally(() => {
-        setLoading(false); // Set loading to false after data fetch is complete
-      });
-  }, [numericCode]); // Dependency array ensures this runs when numericCode changes
+      } catch (error) {
+        console.error("Error loading country details:", error);
+        // Set error message if something goes wrong
+        setError(
+          `Failed to load country details. Error: ${error.message}. Please try again.`
+        );
+      } finally {
+        setLoading(false); // Stop loading once done
+      }
+    };
 
-  // Render component JSX
+    fetchCountryDetails();
+  }, [numericCode]); // Runs when numericCode changes
+
   return (
     <Layout layoutClassName={styles.countryDetails}>
       {/* Back button to navigate to the homepage */}
@@ -214,7 +218,8 @@ const CountryDetails = () => {
                   sx={(theme) => ({
                     fontWeight: theme.typography.fontWeightMedium,
                     fontSize: theme.typography.fontSizeMedium,
-                  })}>
+                  })}
+                >
                   Border Countries:
                 </Typography>
                 <Box
