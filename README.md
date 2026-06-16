@@ -1,4 +1,4 @@
-# 🌍 REST Countries API with Color Theme Switcher
+# 🌍 Countries Explorer
 
 A responsive, theme-switchable country information app powered by the REST Countries API. Built with React and Material-UI, this project showcases API integration, dynamic routing, and a dark/light mode toggle. solution to the [REST Countries API with Color Theme Switcher challenge on Frontend Mentor](https://www.frontendmentor.io/challenges/rest-countries-api-with-color-theme-switcher-5cacc469fec04111f7b848ca). This challenge offered a great opportunity to practice working with APIs, dynamic routing, and implementing a dark/light theme toggle in a React application.
 
@@ -42,8 +42,8 @@ Users should be able to:
 
 ### Live Links
 
-- 💻 **GitHub Repository**: [github.com/oge-dev/rest-countries-api-with-color-theme-switcher](https://github.com/oge-dev/rest-countries-api-with-color-theme-switcher)
-- 🌐 **Live Demo**: [rest-countries-api-with-color-theme-switcher-byoge.vercel.app](https://rest-countries-api-with-color-theme-switcher-byoge.vercel.app/)
+- 💻 **GitHub Repository**: [github/countries-explorer](https://github.com/geliettech/countries-explorer)
+- 🌐 **Live Demo**: [countries-explorer-byoge](https://countries-explorer-byoge.vercel.app/)
 
 ---
 
@@ -91,15 +91,6 @@ const theme = createTheme({
 
 ---
 
-### Future Improvements
-
-♿ Improve accessibility (ARIA roles, keyboard navigation)
-🧪 Add unit and integration tests
-⚛ Use Context API or Redux for scalable state management
-📷 Optimize images and assets for better performance
-💾 Consider offline support using service workers
-
----
 
 ### Resources
 
@@ -113,12 +104,12 @@ To run this project locally:
 
 Clone the repository:
 ```bash
-git clone https://github.com/oge-dev/rest-countries-api-with-color-theme-switcher.git
+git clone https://github.com/geliettech/countries-explorer.git
 ```
 
 Navigate to the project folder:
 ```bash
-cd rest-countries-api-with-color-theme-switcher
+cd countries-explorer
 ```
 
 Install dependencies:
