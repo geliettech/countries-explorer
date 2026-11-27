@@ -45,7 +45,7 @@ const transformCountry = (country) => {
 
   return {
     name: country.names?.common || "Unknown",
-    topLevelDomain: country.tld || [],
+    topLevelDomain: country.tlds || country.tld || [],
     alpha2Code: country.codes?.alpha_2 || "",
     alpha3Code: country.codes?.alpha_3 || "",
     callingCodes,

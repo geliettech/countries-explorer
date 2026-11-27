@@ -1,6 +1,3 @@
-// Import React and necessary components
-import React from "react";
-import Footer from "./footer";
 import { useDarkMode } from "./DarkModeContext"; // Custom hook for dark mode state
 import { ThemeProvider, createTheme } from "@mui/material/styles"; // MUI theming
 
@@ -67,7 +64,6 @@ const Layout = ({ children, layoutClassName }) => {
     // Wrap app in ThemeProvider to apply custom theme
     <ThemeProvider theme={theme}>
       <CssBaseline /> {/* Normalize base CSS for consistent styling */}
-
       {/* AppBar header */}
       <AppBar
         position="static"
@@ -103,7 +99,7 @@ const Layout = ({ children, layoutClassName }) => {
               color: theme.palette.text.primary,
               display: "flex",
               alignItems: "center",
-              '&:hover': {
+              "&:hover": {
                 backgroundColor: theme.palette.action.hover,
               },
             }}
@@ -123,11 +119,10 @@ const Layout = ({ children, layoutClassName }) => {
           </Button>
         </Toolbar>
       </AppBar>
-
       {/* Main content area */}
       <Box
         sx={{
-          minHeight: "100vh",
+          minHeight: "auto",
           width: { xs: "100%", sm: "90%" },
           margin: "auto",
           padding: { xs: 4, sm: 4, md: 6 },
@@ -136,9 +131,6 @@ const Layout = ({ children, layoutClassName }) => {
       >
         {children} {/* Render any children passed to the Layout */}
       </Box>
-
-      {/* Footer at the bottom */}
-      <Footer />
     </ThemeProvider>
   );
 };
