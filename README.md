@@ -116,6 +116,7 @@ This project helped strengthen knowledge in:
 - ⚡ Using Vite for fast development and optimized builds
 - 🔐 Working with API key authentication and environment variables
 - 🛡️ Implementing error boundaries, retry logic, and offline fallbacks
+- 💾 Providing data fallback to mock data when the REST Countries API is unavailable
 
 Example theme configuration:
 
