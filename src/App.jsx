@@ -1,5 +1,4 @@
 // Importing necessary dependencies from React and other packages
-import React from "react";
 import "./styles/globals.css"; // Importing global styles for the application
 import { BrowserRouter, Routes, Route } from "react-router-dom"; // Importing routing components from react-router-dom
 import Home from "./pages/home"; // Importing Home component

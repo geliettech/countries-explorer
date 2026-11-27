@@ -1,7 +1,8 @@
 // DarkModeContext.js
 
 // Import necessary hooks and methods from React
-import React, { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState } from 'react';
+import PropTypes from 'prop-types';
 
 // Create a new context for dark mode
 const DarkModeContext = createContext();
@@ -22,6 +23,10 @@ export const DarkModeProvider = ({ children }) => {
       {children}
     </DarkModeContext.Provider>
   );
+};
+
+DarkModeProvider.propTypes = {
+  children: PropTypes.node.isRequired,
 };
 
 // Custom hook to allow easy access to the dark mode context

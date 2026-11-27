@@ -1,5 +1,6 @@
 import { useDarkMode } from "./DarkModeContext"; // Custom hook for dark mode state
 import { ThemeProvider, createTheme } from "@mui/material/styles"; // MUI theming
+import PropTypes from 'prop-types';
 
 // Import MUI components
 import {
@@ -133,6 +134,11 @@ const Layout = ({ children, layoutClassName }) => {
       </Box>
     </ThemeProvider>
   );
+};
+
+Layout.propTypes = {
+  children: PropTypes.node.isRequired,
+  layoutClassName: PropTypes.string,
 };
 
 export default Layout;

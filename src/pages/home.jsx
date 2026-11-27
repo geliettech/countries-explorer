@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import Layout from "../components/layout";
 import { useCountries } from "../hooks";
 import styles from "../styles/home.module.css";

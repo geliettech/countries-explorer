@@ -1,4 +1,3 @@
-import React from "react";
 import { Link, useParams } from "react-router-dom";
 import Layout from "../components/layout";
 import { CardMedia, Box, Button, Typography, Grid, Alert } from "@mui/material";

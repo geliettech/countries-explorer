@@ -1,6 +1,3 @@
-// Import the React library to use components and hooks
-import * as React from "react";
-
 // Import components from MUI
 import CircularProgress from "@mui/material/CircularProgress";
 import Box from "@mui/material/Box";
