@@ -1,0 +1,1 @@
+export { countriesData } from "./countries";

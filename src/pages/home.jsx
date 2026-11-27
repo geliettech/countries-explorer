@@ -1,7 +1,6 @@
-// Import necessary modules and components
-import React, { useEffect, useState } from "react";
+import React, { useState, useMemo } from "react";
 import Layout from "../components/layout";
-import axios from "axios";
+import { useCountries } from "../hooks";
 import styles from "../styles/home.module.css";
 import { IoMdSearch } from "react-icons/io";
 import CircularIndeterminate from "../components/loader";
@@ -15,51 +14,32 @@ import {
   CardMedia,
   Typography,
   InputAdornment,
-  Alert, // Import Alert for error handling
+  Alert,
+  Button,
 } from "@mui/material";
 import { Link } from "react-router-dom";
-import { countriesData } from "../../data";
 
 const Home = () => {
-  // State hooks to manage country data, loading state, search input, selected region, and error handling
-  const [countries, setCountries] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { countries, loading, error, refetch } = useCountries();
   const [searchTerm, setSearchTerm] = useState("");
   const [region, setRegion] = useState("All");
-  const [error, setError] = useState(false); // State for error handling
 
-  // useEffect to fetch countries data when the component is mounted
-  useEffect(() => {
-    const fetchCountries = async () => {
-      try {
-        // Simulate "fetching" from a local source
-        setError(false); // Clear any previous error
-        setCountries(countriesData); // Set local data
-      } catch (error) {
-        console.error("Error setting countries data:", error);
-        // Set error message if fetching fails
-        setError(
-          `Failed to load countries. Error: ${error.message}. Please try again.`
-        );
-      } finally {
-        setLoading(false); // Set loading state to false after data is fetched
-      }
-    };
+  const filteredCountries = useMemo(() => {
+    return countries.filter((country) => {
+      const matchesSearch = country?.name
+        ?.toLowerCase()
+        .includes(searchTerm.toLowerCase());
+      const matchesRegion = region === "All" || country?.region === region;
+      return matchesSearch && matchesRegion;
+    });
+  }, [countries, searchTerm, region]);
 
-    fetchCountries();
-  }, []); // Empty dependency array ensures this effect runs only once when the component mounts
-
-  const filteredCountries = countries.filter((country) => {
-    const matchesSearch = country?.name
-      ?.toLowerCase()
-      .includes(searchTerm.toLowerCase());
-    const matchesRegion = region === "All" || country?.region === region;
-    return matchesSearch && matchesRegion;
-  });
+  const handleRetry = () => {
+    refetch();
+  };
 
   return (
     <Layout layoutClassName={styles.home}>
-      {/* Search and Filter Section */}
       <Box
         sx={{
           display: "flex",
@@ -76,30 +56,27 @@ const Home = () => {
           })}
           className={styles.SearchInput_Wrapper}
         >
-          {/* Search Input Field */}
           <TextField
             search="true"
             variant="outlined"
             placeholder="Search for a country..."
             fullWidth
-            onChange={(e) => setSearchTerm(e.target.value)} // Update search term
+            onChange={(e) => setSearchTerm(e.target.value)}
             value={searchTerm}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <IoMdSearch className={styles.selectOption} />{" "}
-                  {/* Search icon */}
+                  <IoMdSearch className={styles.selectOption} />
                 </InputAdornment>
               ),
             }}
           />
         </Box>
 
-        {/* Region Filter Dropdown */}
         <TextField
           select
           value={region}
-          onChange={(e) => setRegion(e.target.value)} // Update selected region
+          onChange={(e) => setRegion(e.target.value)}
           variant="outlined"
           sx={(theme) => ({
             boxShadow: theme.boxShadow,
@@ -107,7 +84,6 @@ const Home = () => {
           })}
           className={styles.selectOption}
         >
-          {/* Region options */}
           <MenuItem value="All">Filter by Region</MenuItem>
           <MenuItem value="Africa">Africa</MenuItem>
           <MenuItem value="Americas">Americas</MenuItem>
@@ -117,21 +93,22 @@ const Home = () => {
         </TextField>
       </Box>
 
-      {/* Show error message if there is an error */}
       {error && (
-        <Alert severity="error" sx={{ mt: 6 }}>
+        <Alert severity="warning" sx={{ mt: 6 }} action={
+          <Button onClick={handleRetry} size="small" color="inherit">
+            Retry
+          </Button>
+        }>
           {error}
         </Alert>
       )}
 
-      {/* Show loading indicator while data is being fetched */}
       {loading ? (
         <CircularIndeterminate />
       ) : (
-        // Render country data in cards
         <Grid container spacing={8}>
           {filteredCountries.map((country) => (
-            <Grid item xs={12} sm={6} md={4} lg={3} key={country.numericCode}>
+            <Grid item xs={12} sm={6} md={4} lg={3} key={country.numericCode || country.alpha3Code}>
               <Card
                 sx={(theme) => ({
                   boxShadow: theme.boxShadow,
@@ -139,17 +116,15 @@ const Home = () => {
                 className={styles.country_cards}
               >
                 <Link
-                  to={`/country/${country.numericCode}`} // Link to country details page
+                  to={`/country/${country.numericCode || country.alpha3Code}`}
                   className={styles.countries_link}
                 >
-                  {/* Country Flag */}
                   <CardMedia
                     sx={{ height: 160 }}
-                    image={country.flags.png}
+                    image={country.flags?.png || country.flag}
                     title={country.name}
                   />
                   <CardContent sx={{ padding: 2 }}>
-                    {/* Country Name */}
                     <Typography
                       variant="h6"
                       sx={(theme) => ({
@@ -159,32 +134,29 @@ const Home = () => {
                     >
                       {country.name}
                     </Typography>
-                    {/* Country Population */}
                     <Typography
                       variant="body2"
                       sx={{ mb: 0.5 }}
                       className={styles.country_detail}
                     >
                       <strong>Population: </strong>
-                      <span>{country.population.toLocaleString()}</span>
+                      <span>{country.population?.toLocaleString() || "N/A"}</span>
                     </Typography>
-                    {/* Country Region */}
                     <Typography
                       variant="body2"
                       sx={{ mb: 0.5 }}
                       className={styles.country_detail}
                     >
                       <strong>Region: </strong>
-                      <span>{country.region}</span>
+                      <span>{country.region || "N/A"}</span>
                     </Typography>
-                    {/* Country Capital */}
                     <Typography
                       variant="body2"
                       sx={{ mb: 0.5 }}
                       className={styles.country_detail}
                     >
                       <strong>Capital: </strong>
-                      <span>{country.capital}</span>
+                      <span>{country.capital || "N/A"}</span>
                     </Typography>
                   </CardContent>
                 </Link>
