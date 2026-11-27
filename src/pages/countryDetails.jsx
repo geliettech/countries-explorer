@@ -15,6 +15,9 @@ const CountryDetails = () => {
     refetch();
   };
 
+  const formatList = (items) =>
+    Array.isArray(items) && items.length > 0 ? items.join(", ") : "N/A";
+
   return (
     <Layout layoutClassName={styles.countryDetails}>
       <Button
@@ -72,12 +75,29 @@ const CountryDetails = () => {
               md={6}
               sx={{ height: { xs: 200, sm: 300, md: 400 } }}
             >
-              <CardMedia
-                component="img"
-                image={country.flags?.svg || country.flag}
-                alt={`${country.name} flag`}
-                sx={{ height: "100%", objectFit: "cover" }}
-              />
+              {country.flags?.svg || country.flag ? (
+                <CardMedia
+                  component="img"
+                  image={country.flags?.svg || country.flag}
+                  alt={`${country.name} flag`}
+                  sx={{ height: "100%", objectFit: "cover" }}
+                />
+              ) : (
+                <Box
+                  sx={{
+                    height: "100%",
+                    minHeight: { xs: 200, sm: 300, md: 400 },
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "grey.300",
+                    fontWeight: "bold",
+                    letterSpacing: 1,
+                  }}
+                >
+                  NO FLAG
+                </Box>
+              )}
             </Grid>
 
             <Grid item xs={12} md={6}>
@@ -123,30 +143,22 @@ const CountryDetails = () => {
                 <Grid item xs={12} sm={6}>
                   <Typography className={styles.country_details}>
                     <strong>Top Level Domain: </strong>
-                    <span>
-                      {country.topLevelDomain
-                        ? country.topLevelDomain.join(", ")
-                        : "N/A"}
-                    </span>
+                    <span>{formatList(country.topLevelDomain)}</span>
                   </Typography>
                   <Typography className={styles.country_details}>
                     <strong>Currencies: </strong>
                     <span>
-                      {country.currencies
-                        ? country.currencies
-                            .map((currency) => currency.name)
-                            .join(", ")
-                        : "N/A"}
+                      {formatList(
+                        country.currencies?.map((currency) => currency.name)
+                      )}
                     </span>
                   </Typography>
                   <Typography className={styles.country_details}>
                     <strong>Languages: </strong>
                     <span>
-                      {country.languages
-                        ? country.languages
-                            .map((language) => language.name)
-                            .join(", ")
-                        : "N/A"}
+                      {formatList(
+                        country.languages?.map((language) => language.name)
+                      )}
                     </span>
                   </Typography>
                 </Grid>
@@ -181,8 +193,8 @@ const CountryDetails = () => {
                     borderCountries.map((borderCountry) => (
                       <Button
                         component={Link}
-                        to={`/country/${borderCountry.numericCode || borderCountry.alpha3Code}`}
-                        key={borderCountry.alpha3Code}
+                        to={`/country/${borderCountry.numericCode || borderCountry.alpha3Code || borderCountry.uuid}`}
+                        key={borderCountry.numericCode || borderCountry.alpha3Code || borderCountry.uuid || borderCountry.name}
                         sx={(theme) => ({
                           color: theme.palette.text.primary,
                           backgroundColor: theme.palette.background.paper,

@@ -3,20 +3,20 @@ import api from "./config";
 const transformCountry = (country) => {
   if (!country) return null;
 
-  const currencies = country.currencies
-    ? Object.entries(country.currencies).map(([code, c]) => ({
-        code,
+  const currencies = Array.isArray(country.currencies)
+    ? country.currencies.map((c) => ({
+        code: c.code,
         name: c.name,
         symbol: c.symbol,
       }))
     : [];
 
-  const languages = country.languages
-    ? Object.entries(country.languages).map(([code, name]) => ({
-        iso639_1: code.slice(0, 2),
-        iso639_2: code,
-        name,
-        nativeName: name,
+  const languages = Array.isArray(country.languages)
+    ? country.languages.map((l) => ({
+        iso639_1: l.iso639_1,
+        iso639_2: l.iso639_3 || l.iso639_2b || l.iso639_2t,
+        name: l.name,
+        nativeName: l.native_name || l.name,
       }))
     : [];
 
@@ -31,8 +31,8 @@ const transformCountry = (country) => {
     : country.names?.common;
 
   const flags = {
-    svg: country.flag?.svg || "",
-    png: country.flag?.png || "",
+    svg: country.flag?.url_svg || "",
+    png: country.flag?.url_png || "",
   };
 
   const demonym = country.demonyms?.eng?.m || country.demonyms?.eng?.f || "N/A";
@@ -60,35 +60,56 @@ const transformCountry = (country) => {
     timezones: country.timezones || [],
     borders: country.borders || [],
     nativeName,
-    numericCode: country.codes?.alpha_3 || country.codes?.alpha_2 || "",
+    numericCode: country.codes?.alpha_3 || country.codes?.alpha_2 || country.uuid || "",
+    uuid: country.uuid || "",
     flags,
     currencies,
     languages,
     translations: country.names?.translations || {},
-    flag: country.flag?.svg || "",
+    flag: country.flag?.url_svg || "",
     regionalBlocs,
     cioc: country.codes?.cioc || "",
     independent: country.independent !== false,
   };
 };
 
-const extractCountries = (response) => {
-  if (!response.data?.data?.objects) return [];
-  return response.data.data.objects.map(transformCountry);
-};
+const FREE_PLAN_PAGE_SIZE = 100;
 
 export const fetchAllCountries = async () => {
-  const response = await api.get("/", {
-    params: {
-      limit: 250,
-      response_fields_omit: "names.translations,leaders",
-    },
-  });
-  return extractCountries(response);
+  const all = [];
+  let offset = 0;
+  let more = true;
+
+  while (more) {
+    const response = await api.get("", {
+      params: {
+        limit: FREE_PLAN_PAGE_SIZE,
+        offset,
+        response_fields_omit: "names.translations,leaders",
+      },
+    });
+
+    const page = response.data?.data?.objects || [];
+    all.push(...page.map(transformCountry));
+
+    more = Boolean(response.data?.data?.meta?.more) && page.length > 0;
+    offset += FREE_PLAN_PAGE_SIZE;
+  }
+
+  return all;
 };
 
 export const fetchCountryByCode = async (code) => {
-  const response = await api.get(`/codes.alpha_2/${code.toUpperCase()}`, {
+  const value = String(code);
+  const upper = value.toUpperCase();
+  const property =
+    upper.length === 2
+      ? "codes.alpha_2"
+      : upper.length === 3
+        ? "codes.alpha_3"
+        : "uuid";
+  const path = property === "uuid" ? value : upper;
+  const response = await api.get(`/${property}/${path}`, {
     params: {
       response_fields_omit: "names.translations,leaders",
     },
@@ -98,11 +119,8 @@ export const fetchCountryByCode = async (code) => {
 
 export const fetchCountriesByCodes = async (codes) => {
   if (!codes || codes.length === 0) return [];
-  const response = await api.get("/code", {
-    params: {
-      q: codes.join(","),
-      response_fields_omit: "names.translations,leaders",
-    },
-  });
-  return extractCountries(response);
+  const results = await Promise.all(
+    codes.map((code) => fetchCountryByCode(code).catch(() => null))
+  );
+  return results.filter(Boolean);
 };

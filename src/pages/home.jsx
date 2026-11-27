@@ -107,8 +107,8 @@ const Home = () => {
         <CircularIndeterminate />
       ) : (
         <Grid container spacing={8}>
-          {filteredCountries.map((country) => (
-            <Grid item xs={12} sm={6} md={4} lg={3} key={country.numericCode || country.alpha3Code}>
+          {filteredCountries.map((country, index) => (
+            <Grid item xs={12} sm={6} md={4} lg={3} key={country.numericCode || country.alpha3Code || country.name || index}>
               <Card
                 sx={(theme) => ({
                   boxShadow: theme.boxShadow,
@@ -119,11 +119,27 @@ const Home = () => {
                   to={`/country/${country.numericCode || country.alpha3Code}`}
                   className={styles.countries_link}
                 >
-                  <CardMedia
-                    sx={{ height: 160 }}
-                    image={country.flags?.png || country.flag}
-                    title={country.name}
-                  />
+                  {country.flags?.png || country.flag ? (
+                    <CardMedia
+                      sx={{ height: 160 }}
+                      image={country.flags?.png || country.flag}
+                      title={country.name}
+                    />
+                  ) : (
+                    <Box
+                      sx={{
+                        height: 160,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "grey.300",
+                        fontWeight: "bold",
+                        letterSpacing: 1,
+                      }}
+                    >
+                      NO FLAG
+                    </Box>
+                  )}
                   <CardContent sx={{ padding: 2 }}>
                     <Typography
                       variant="h6"
